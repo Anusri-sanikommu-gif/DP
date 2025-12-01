@@ -4,8 +4,12 @@ function DonationHistory() {
   const [donations, setDonations] = useState([]);
 
   useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem("donations")) || [];
-    setDonations(stored);
+    const allDonations = JSON.parse(localStorage.getItem("donations")) || [];
+    const userEmail = localStorage.getItem("loggedInUser");
+
+    // Load only donations of logged-in donor
+    const filtered = allDonations.filter((d) => d.email === userEmail);
+    setDonations(filtered);
   }, []);
 
   return (
@@ -22,6 +26,10 @@ function DonationHistory() {
               <th>Item</th>
               <th>Quantity</th>
               <th>Condition</th>
+              <th>Address</th>
+              <th>Pincode</th>
+              <th>City</th>
+              <th>State</th>
             </tr>
           </thead>
 
@@ -32,6 +40,10 @@ function DonationHistory() {
                 <td>{d.item}</td>
                 <td>{d.quantity}</td>
                 <td>{d.condition}</td>
+                <td>{d.address}</td>
+                <td>{d.pincode}</td>
+                <td>{d.city}</td>
+                <td>{d.state}</td>
               </tr>
             ))}
           </tbody>

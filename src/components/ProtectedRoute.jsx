@@ -1,21 +1,15 @@
 import { Navigate } from "react-router-dom";
 
-function ProtectedRoute({ children, allowedRoles }) {
-  const user = JSON.parse(localStorage.getItem("loggedInUser"));
+export default function ProtectedRoute({ allowedRoles, children }) {
+  const role = localStorage.getItem("loggedInRole");
 
-  // No user → redirect to login
-  if (!user) {
-    return <Navigate to="/login" />;
+  if (!role) {
+    return <Navigate to="/login" replace />;
   }
 
-  // Role not allowed → redirect to login
-  if (!allowedRoles.includes(user.role)) {
-    return <Navigate to="/login" />;
+  if (!allowedRoles.includes(role)) {
+    return <Navigate to="/login" replace />;
   }
 
-  // Allowed → show the component
   return children;
 }
-
-export default ProtectedRoute;
-

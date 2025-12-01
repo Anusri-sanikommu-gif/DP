@@ -7,7 +7,26 @@ export default function Login() {
   const [form, setForm] = useState({
     email: "",
     password: "",
+    captchaInput: ""
   });
+
+  const [captcha, setCaptcha] = useState(generateCaptcha());
+  const [captchaError, setCaptchaError] = useState("");
+
+  function generateCaptcha() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 6; i++) {
+      code += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return code;
+  }
+
+  const refreshCaptcha = () => {
+    setCaptcha(generateCaptcha());
+    setCaptchaError("");
+    setForm({ ...form, captchaInput: "" });
+  };
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -15,6 +34,12 @@ export default function Login() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (form.captchaInput !== captcha) {
+      setCaptchaError("Captcha incorrect! Please try again.");
+      refreshCaptcha();
+      return;
+    }
 
     const users = JSON.parse(localStorage.getItem("users")) || [];
 
@@ -27,9 +52,10 @@ export default function Login() {
       return;
     }
 
-    localStorage.setItem("loggedInUser", JSON.stringify(user));
+    // Save only email + role (NOT full JSON object)
+    localStorage.setItem("loggedInUser", user.email);
+    localStorage.setItem("loggedInRole", user.role);
 
-    // Navigate based on role
     navigate(`/${user.role}/dashboard`);
   };
 
@@ -99,6 +125,66 @@ export default function Login() {
                 color: "white",
               }}
             />
+          </div>
+
+          {/* CAPTCHA */}
+          <div style={{ marginBottom: "15px" }}>
+            <label style={{ color: "white" }}>Captcha</label>
+
+            <div style={{ display: "flex", alignItems: "center", marginTop: "5px" }}>
+              <div
+                style={{
+                  padding: "10px 15px",
+                  background: "#333",
+                  color: "#00ffcc",
+                  fontSize: "20px",
+                  letterSpacing: "3px",
+                  borderRadius: "6px",
+                  fontWeight: "bold",
+                  userSelect: "none",
+                }}
+              >
+                {captcha}
+              </div>
+
+              <button
+                type="button"
+                onClick={refreshCaptcha}
+                style={{
+                  marginLeft: "10px",
+                  padding: "8px 12px",
+                  background: "#555",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "5px",
+                }}
+              >
+                ↻
+              </button>
+            </div>
+
+            <input
+              type="text"
+              name="captchaInput"
+              placeholder="Enter captcha"
+              value={form.captchaInput}
+              onChange={handleChange}
+              style={{
+                width: "100%",
+                marginTop: "10px",
+                background: "#333",
+                border: "1px solid #555",
+                padding: "10px",
+                borderRadius: "5px",
+                color: "white",
+              }}
+            />
+
+            {captchaError && (
+              <p style={{ color: "red", fontSize: "14px", marginTop: "5px" }}>
+                {captchaError}
+              </p>
+            )}
           </div>
 
           <button

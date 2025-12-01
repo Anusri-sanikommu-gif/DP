@@ -9,10 +9,37 @@ function Register() {
     role: "",
   });
 
+  const [passwordError, setPasswordError] = useState(""); // For live error message
+
   const navigate = useNavigate();
 
+  // Password Strength Check
+  const validatePassword = (password) => {
+    const uppercase = /[A-Z]/;
+    const special = /[^A-Za-z0-9]/;
+    const minLength = password.length >= 8;
+
+    if (!uppercase.test(password)) {
+      return "Password must contain at least 1 uppercase letter.";
+    }
+    if (!special.test(password)) {
+      return "Password must contain at least 1 special character.";
+    }
+    if (!minLength) {
+      return "Password must be at least 8 characters long.";
+    }
+    return ""; // No errors
+  };
+
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+
+    setForm({ ...form, [name]: value });
+
+    if (name === "password") {
+      const err = validatePassword(value);
+      setPasswordError(err);
+    }
   };
 
   const handleRegister = (e) => {
@@ -20,6 +47,11 @@ function Register() {
 
     if (!form.name || !form.email || !form.password || !form.role) {
       alert("All fields are required!");
+      return;
+    }
+
+    if (passwordError !== "") {
+      alert("Please fix password errors before registering.");
       return;
     }
 
@@ -69,6 +101,13 @@ function Register() {
               value={form.password}
               onChange={handleChange}
             />
+
+            {/* 🔴 RED LIVE ERROR MESSAGE */}
+            {passwordError && (
+              <p style={{ color: "red", fontSize: "14px", marginTop: "5px" }}>
+                {passwordError}
+              </p>
+            )}
           </div>
 
           <div className="mb-3">
@@ -90,8 +129,7 @@ function Register() {
           <button className="btn btn-primary w-100">Register</button>
 
           <p className="mt-3 text-center">
-            Already have an account?{" "}
-            <Link to="/login">Login here</Link>
+            Already have an account? <Link to="/login">Login here</Link>
           </p>
         </form>
       </div>
@@ -100,4 +138,3 @@ function Register() {
 }
 
 export default Register;
-
